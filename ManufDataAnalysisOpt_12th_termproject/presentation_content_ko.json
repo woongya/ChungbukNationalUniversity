@@ -1,0 +1,102 @@
+{
+  "title": "반도체 패키지 Tray 이미지 기반 Ball 불량 확률 분석 및 품질 등급화",
+  "subtitle": "제조 데이터 분석과 최적화 텀프로젝트 발표 초안 / 성웅찬 / 2026264007 / Track A",
+  "slides": [
+    {
+      "title": "1. 문제 정의와 프로젝트 목표",
+      "bullets": [
+        "현행 Ball 검사는 작업자 육안 의존도가 높아 판정 편차가 발생한다.",
+        "정상과 경계 불량 사이가 모호하여 이진 판정만으로는 한계가 있다.",
+        "목표는 Ball 상태를 확률값으로 정량화하고 Chip 또는 Tray 품질 등급으로 연결하는 것이다.",
+        "재검사 우선순위를 위험도 점수 기반으로 지원하는 분석 도구를 구축한다."
+      ]
+    },
+    {
+      "title": "2. 데이터와 분석 대상",
+      "bullets": [
+        "Line Camera로 촬영한 Tray 하판 Ball 면 이미지를 사용한다.",
+        "Tray 구조는 8 x 15 Chip 격자이다.",
+        "Chip 내부에는 10 x 20 Solder Ball 배열이 존재한다.",
+        "현재 소스 기준 확보 데이터는 TIFF 이미지 3장이다.",
+        "향후 기울기와 trigger 위치를 바꿔 추가 데이터를 확보할 계획이다."
+      ]
+    },
+    {
+      "title": "3. 현재 소스 기준 구현 파이프라인",
+      "bullets": [
+        "main.py는 Tray ROI 검출, Chip 분할, Ball 특징 추출, 불량 확률 계산, Chip 등급화를 일괄 수행한다.",
+        "gui.py는 Tray heatmap, 원본 이미지 탐색, 공정 해석용 시각화 화면을 제공한다.",
+        "chip_corner_detector.py와 bright_ratio_analyzer.py는 corner 탐색과 밝기 패턴 분석 보조 모듈이다."
+      ]
+    },
+    {
+      "title": "4. Ball 특징 추출과 확률 모델링",
+      "bullets": [
+        "현재 코드 특징값은 area, diameter, circularity, mean_intensity, aspect_ratio, diameter_deviation이다.",
+        "현재는 heuristic label을 만든 뒤 RandomForest 또는 LogisticRegression으로 defect_prob를 예측한다.",
+        "실제 프로젝트 단계에서는 AOI 결과 또는 작업자 판정값을 GT label로 대체해야 한다.",
+        "Ball 단위 확률값은 이후 Chip 위험도 계산의 입력으로 사용된다."
+      ]
+    },
+    {
+      "title": "5. 위험도 계산과 품질 등급화",
+      "bullets": [
+        "현재 위험도 함수는 R = w1*Pt + w2*Nh + w3*Cc 이다.",
+        "Pt는 평균 불량 확률, Nh는 고위험 Ball 비중, Cc는 불량 집중도를 의미한다.",
+        "Grid Search로 T1, T2를 찾고 A, B, C 등급을 부여한다.",
+        "현 버전의 true_grade는 pseudo 데이터이므로 실제 검증 결과로 보기는 어렵다."
+      ]
+    },
+    {
+      "title": "6. 현재 코드 실행 결과 요약",
+      "bullets_prefix": [
+        "입력 이미지 수: {num_images}",
+        "Ball 특징 추출 수: {num_balls}",
+        "Chip 결과 수: {num_chips}",
+        "평균 Ball 불량 확률: {avg_prob}",
+        "고위험 Ball 수(0.7 이상): {high_risk_balls}",
+        "위험도 평균 / 최대: {risk_mean} / {risk_max}",
+        "최적화 임계값: T1={t1}, T2={t2}",
+        "등급 분포: A={grade_a}, B={grade_b}, C={grade_c}"
+      ],
+      "note": "현재는 pseudo true_grade 기반이어서 모든 Chip이 B 등급으로 수렴했다. 발표에서는 이를 한계로 명확히 설명해야 한다."
+    },
+    {
+      "title": "7. UI와 공정 해석 지원 화면",
+      "bullets": [
+        "좌측 패널은 이미지 디렉터리와 분석 대상 파일 목록을 표시한다.",
+        "중앙은 Tray heatmap과 원본 이미지 확대 및 이동 기능을 제공한다.",
+        "우측은 Ball 수, 평균 확률, 등급 분포, 임계값 요약 정보를 보여준다.",
+        "공정 해석용 탭에서는 corner crop, bilateral filter, bright ratio, corner result를 시각화한다."
+      ]
+    },
+    {
+      "title": "8. 발표에 포함할 개발 코드 핵심",
+      "bullets": [
+        "발표 자료에 구현 코드가 포함되어야 하므로 위험도 계산과 임계값 탐색 로직을 핵심 코드로 제시한다.",
+        "선정한 코드는 프로젝트 핵심인 risk score 계산과 threshold search이다.",
+        "gui.py는 시연 단계에서 설명을 보조하는 인터랙티브 시각화 역할을 한다."
+      ]
+    },
+    {
+      "title": "9. 앞으로 추가할 코드와 개선 계획",
+      "bullets": [
+        "heuristic_label을 제거하고 AOI 또는 작업자 검사 결과를 GT label로 연결한다.",
+        "10 x 20 Ball grid 기준으로 Ball 위치 정합을 수행하고 누락, 과대형성, 편심을 위치별로 비교한다.",
+        "train 및 validation 분리와 confusion matrix, ROC-AUC, precision-recall 등 평가 지표를 추가한다.",
+        "FN, FP 비용을 제조 관점에서 재정의하고 재검사 우선순위 시뮬레이션을 고도화한다.",
+        "기울기, 조명, trigger 위치 변화에 대한 강건성 검증 데이터를 확장한다.",
+        "Tray별 hotspot과 재검사 대상을 자동 보고서 형태로 출력하도록 개선한다."
+      ]
+    },
+    {
+      "title": "10. 기대 효과와 발표 결론",
+      "bullets": [
+        "육안 검사 편차를 줄이고 Ball 상태를 수치화할 수 있다.",
+        "경계 품질 영역을 확률값으로 표현하여 재검사 판단 근거를 제공할 수 있다.",
+        "Tray 단위 등급화와 우선순위 최적화를 통해 검사 자원을 집중할 수 있다.",
+        "현재 소스는 전처리, 특징 추출, 위험도 계산, GUI 시각화까지 연결되어 있으며 다음 단계는 GT 기반 검증 체계 확보다."
+      ]
+    }
+  ]
+}
