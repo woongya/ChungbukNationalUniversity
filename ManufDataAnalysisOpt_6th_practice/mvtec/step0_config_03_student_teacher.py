@@ -1,0 +1,15 @@
+ROOT_DIR = "./mvtec_ad"
+CATEGORY = "bottle"
+
+IMAGE_SIZE = (256, 256)
+BATCH_SIZE = 8
+NUM_EPOCHS = 30
+MODEL_PATH = "student_teacher_model_03.pth"
+
+BACKBONE_NAME = "resnet18"
+FEATURE_LAYERS = ("layer2", "layer3")
+TEACHER_PRETRAINED = False
+STUDENT_PRETRAINED = False
+
+NORMALIZE_MEAN = (0.485, 0.456, 0.406)
+NORMALIZE_STD = (0.229, 0.224, 0.225)

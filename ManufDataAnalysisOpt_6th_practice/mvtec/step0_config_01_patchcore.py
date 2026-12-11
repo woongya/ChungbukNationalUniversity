@@ -1,0 +1,12 @@
+ROOT_DIR = "./mvtec_ad"
+CATEGORY = "bottle"
+
+IMAGE_SIZE = (256, 256)
+BATCH_SIZE = 8
+PATCHCORE_MODEL_PATH = "patchcore_model_00.pth"
+
+BACKBONE_NAME = "resnet18"
+FEATURE_LAYERS = ("layer2", "layer3")
+CORESET_SAMPLING_RATIO = 0.1
+NUM_NEIGHBORS = 1
+PRETRAINED = False
