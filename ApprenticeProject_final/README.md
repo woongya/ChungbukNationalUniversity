@@ -16,8 +16,6 @@
 ```text
 ApprenticeProject_final/
 ├── source/
-│   ├── MotorSensing/                                # BLDC 모터 데이터 수집용 C# (.NET Windows WPF) 앱
-│   └── AI_Model/
 │       ├── 00_config.py                             # 학습(RAW_DATA_DIR) 및 테스트(RAW_TEST_DIR) 원시 CSV 경로 설정
 │       ├── 01_DataAnalysis.py                       # CSV 메타데이터/시계열 로더, 3-edge 이동평균 속도 및 accel/cruise/decel 구간 분리, EDA 시각화
 │       ├── 02_DecelStartExperiment.py               # 감속 이전 피처(추정 전류 포함 16개) 기반 5종 모델 감속 거리 예측 실험
